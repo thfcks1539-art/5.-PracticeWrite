@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>도덕 문장 따라쓰기</title>
+<style>
+  *{box-sizing:border-box;}
+  body{
+    font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
+    margin:0;
+    background:#f3f3f3;
+    color:#222;
+  }
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+  .panel{
+    width:360px;
+    background:#fff;
+    padding:20px;
+    border-right:1px solid #ddd;
+    overflow-y:auto;
+  }
+  .panel h1{font-size:18px;margin:0 0 4px;}
+  .panel p.desc{font-size:12px;color:#777;margin:0 0 16px;}
+  .panel label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px;}
+  select, button{
+    width:100%;
+    padding:8px;
+    font-size:14px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    background:#fff;
+  }
+  .sentence-list{
+    border:1px solid #ddd;
+    border-radius:6px;
+    max-height:240px;
+    overflow-y:auto;
+    margin-top:6px;
+  }
+  .sentence-item{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    padding:8px;
+    border-bottom:1px solid #f0f0f0;
+    font-size:13px;
+    line-height:1.4;
+  }
+  .sentence-item:last-child{border-bottom:none;}
+  .sentence-item input{margin-top:3px;}
+  .sentence-item span{flex:1;}
+  .sentence-item .del-btn{
+    width:auto;
+    flex:none;
+    padding:2px 7px;
+    font-size:11px;
+    border:1px solid #f0c2c2;
+    background:#fff5f5;
+    color:#c0392b;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .random-row{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+  }
+  .random-row input{
+    width:70px;
+    flex:none;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:14px;
+  }
+  .random-btn{
+    flex:1;
+    background:#8e44ad;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+  }
+  .check-all-row{
+    display:flex;
+    gap:8px;
+    margin-top:6px;
+  }
+  .check-all-row button{
+    flex:1;
+    background:#f0f0f0;
+    border:1px solid #ccc;
+    cursor:pointer;
+    font-size:12px;
+    padding:6px;
+  }
+  .custom-area{
+    margin-top:8px;
+  }
+  textarea{
+    width:100%;
+    height:60px;
+    font-size:13px;
+    padding:6px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    resize:vertical;
+    font-family:inherit;
+  }
+  .add-btn{
+    margin-top:6px;
+    background:#2d6cdf;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+  }
+  .row{display:flex; gap:8px;}
+  .row > *{flex:1;}
+  .repeat-input, .lines-input{
+    width:90px;
+    flex:none;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:14px;
+  }
+  #titleText{
+    width:100%;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+  }
+  .helper-text{
+    font-size:12px;
+    color:#888;
+    margin-top:4px;
+    line-height:1.4;
+  }
+  .preview-btn{
+    background:#2d6cdf;
+    color:#fff;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    padding:12px;
+  }
+  .print-btn{
+    background:#1a8f4c;
+    color:#fff;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    padding:12px;
+  }
+  .font-size-display{
+    flex:none;
+    width:46px;
+    align-self:center;
+    text-align:right;
+    font-size:13px;
+    color:#555;
+  }
+  .clear-btn{
+    margin-top:8px;
+    background:#eee;
+    cursor:pointer;
+  }
+  .count-info{
+    font-size:12px;
+    color:#777;
+    margin-top:6px;
+  }
+  .preview-wrap{
+    flex:1;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:30px;
+    gap:24px;
+  }
+  .page{
+    width:210mm;
+    height:297mm;
+    background:#fff;
+    box-shadow:0 0 8px rgba(0,0,0,0.2);
+    padding:14mm 12mm;
+    display:flex;
+    flex-direction:column;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  .page-header{
+    margin-bottom:6mm;
+  }
+  .page-header .title{
+    font-size:16pt;
+    font-weight:bold;
+    text-align:center;
+  }
+  .meta-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:9pt;
+    color:#555;
+    margin-bottom:6mm;
+  }
+  .meta-line span{border-bottom:1px solid #999; padding:0 6mm 1mm 1mm;}
+  .lines-area{
+    display:flex;
+    flex-direction:column;
+  }
+  .line-row{
+    display:flex;
+    align-items:flex-end;
+    border-bottom:1px solid #555;
+  }
+  .line-text{
+    padding-left:2mm;
+    color:#444;
+    white-space:nowrap;
+  }
+
+  /* print styles */
+  @media print{
+    body{background:#fff;}
+    .panel{display:none;}
+    .preview-wrap{padding:0; gap:0;}
+    .page{
+      box-shadow:none;
+      margin:0;
+      page-break-after:always;
+    }
+    .page:last-child{page-break-after:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="panel">
+    <h1>도덕 문장 따라쓰기</h1>
+    <p class="desc">문장을 선택하고 학년을 정한 뒤 인쇄하세요. A4 용지 기준입니다.</p>
+
+    <label>학년 구간 (글자 크기 결정)</label>
+    <select id="gradeSelect">
+      <option value="low">저학년 (1~2학년) - 큰 글자</option>
+      <option value="mid">중학년 (3~4학년) - 보통 글자</option>
+      <option value="high">고학년 (5~6학년) - 작은 글자</option>
+    </select>
+
+    <label>주제</label>
+    <select id="topicSelect">
+      <option value="all">전체 주제</option>
+      <option value="friend">친구 관계</option>
+      <option value="school">학교 생활</option>
+      <option value="honesty">정직과 책임</option>
+      <option value="care">배려와 나눔</option>
+      <option value="env">환경보호와 공공질서</option>
+    </select>
+
+    <label>문장 목록 (체크한 문장이 인쇄됩니다)</label>
+    <div class="check-all-row">
+      <button type="button" id="checkAllBtn">전체 체크</button>
+      <button type="button" id="uncheckAllBtn">전체 해제</button>
+    </div>
+    <div class="sentence-list" id="sentenceList"></div>
+    <div class="count-info" id="countInfo"></div>
+
+    <div class="random-row">
+      <input type="number" id="randomCount" value="5" min="1">
+      <button class="random-btn" id="randomBtn">랜덤으로 뽑기</button>
+    </div>
+
+    <div class="custom-area">
+      <label style="margin-top:10px;">직접 문장 추가</label>
+      <textarea id="customSentence" placeholder="예: 친구가 어려울 때 먼저 손을 내밀어요."></textarea>
+      <button class="add-btn" id="addBtn">목록에 추가</button>
+    </div>
+
+    <label>문장당 줄 수 (첫 줄: 문장 보기, 나머지: 빈 밑줄)</label>
+    <input type="number" class="repeat-input" id="repeatCount" value="4" min="2" max="30">
+
+    <label>A4 한 장당 줄 수</label>
+    <input type="number" class="lines-input" id="linesPerPage">
+    <div class="helper-text" id="linesHelper"></div>
+
+    <label>본문(따라쓰기 줄) 글씨 크기</label>
+    <div class="row">
+      <input type="range" id="fontSizeSlider" min="10" max="28" step="1">
+      <span class="font-size-display" id="fontSizeDisplay"></span>
+    </div>
+
+    <label>제목 텍스트</label>
+    <input type="text" id="titleText" placeholder="도덕 문장 따라쓰기">
+
+    <label>제목 글씨 크기</label>
+    <div class="row">
+      <input type="range" id="titleSizeSlider" min="12" max="28" step="1">
+      <span class="font-size-display" id="titleSizeDisplay"></span>
+    </div>
+
+    <label>학년 / 이름 / 날짜 글씨 크기 (한번에 같이 조절)</label>
+    <div class="row">
+      <input type="range" id="metaSizeSlider" min="7" max="16" step="1">
+      <span class="font-size-display" id="metaSizeDisplay"></span>
+    </div>
+
+    <label>여러 문장 배치 방식</label>
+    <select id="repeatMode">
+      <option value="lines">이어쓰기 (여러 문장을 같은 페이지에 이어서)</option>
+      <option value="pages">문장마다 새 페이지로 분리</option>
+    </select>
+
+    <div class="row" style="margin-top:20px;">
+      <button class="preview-btn" id="previewBtn">미리보기</button>
+      <button class="print-btn" id="printBtn">인쇄하기</button>
+    </div>
+    <button class="clear-btn" id="resetBtn">전체 초기화 (원래대로)</button>
+  </div>
+
+  <div class="preview-wrap" id="previewWrap"></div>
+
+</div>
+
+<script>
+const TOPIC_LABELS = {
+  friend: "친구 관계",
+  school: "학교 생활",
+  honesty: "정직과 책임",
+  care: "배려와 나눔",
+  env: "환경보호와 공공질서"
+};
+
+const SENTENCES = {
+  low: {
+    friend: [
+      "친구와 사이좋게 지내요.",
+      "친구의 마음을 헤아려요.",
+      "친구를 따돌리지 않아요.",
+      "친구와 장난감을 나눠 써요.",
+      "다툰 친구와 먼저 화해해요.",
+      "친구의 좋은 점을 칭찬해요.",
+      "친구가 슬퍼할 때 옆에서 위로해줘요.",
+      "친구와 약속을 하면 꼭 지켜요.",
+      "새로운 친구에게 먼저 다가가 인사해요.",
+      "친구의 이야기를 끝까지 들어줘요."
+    ],
+    school: [
+      "수업 시간에 바른 자세로 앉아요.",
+      "줄을 서서 차례를 지켜요.",
+      "복도에서는 천천히 걸어요.",
+      "수업 종이 치면 자리에 앉아요.",
+      "선생님 말씀을 잘 들어요.",
+      "교실을 깨끗하게 정리해요.",
+      "발표할 때는 손을 들고 말해요.",
+      "준비물을 미리 챙겨 와요.",
+      "친구들과 함께 청소를 해요.",
+      "수업 시간에 떠들지 않아요."
+    ],
+    honesty: [
+      "거짓말을 하지 않아요.",
+      "잘못을 하면 미안하다고 말해요.",
+      "내가 한 일은 끝까지 책임져요.",
+      "숙제는 스스로 해요.",
+      "약속한 시간을 잘 지켜요.",
+      "거짓말 대신 솔직하게 말해요.",
+      "주운 물건은 주인을 찾아줘요.",
+      "내 실수를 친구에게 미루지 않아요.",
+      "시험을 볼 때 정직하게 풀어요.",
+      "한 번 한 약속은 끝까지 지키려고 노력해요."
+    ],
+    care: [
+      "친구가 힘들어하면 도와줘요.",
+      "가진 것을 친구와 나눠요.",
+      "어려운 친구를 모른 척하지 않아요.",
+      "고마운 마음을 말로 표현해요.",
+      "양보하는 마음을 가져요.",
+      "동생을 잘 보살펴요.",
+      "몸이 아픈 친구를 도와줘요.",
+      "부모님 말씀을 따뜻하게 들어요.",
+      "길을 잃은 사람을 보면 도와줘요.",
+      "어른들께 자리를 양보해요."
+    ],
+    env: [
+      "쓰레기는 쓰레기통에 버려요.",
+      "물건을 아껴 써요.",
+      "공공장소에서는 조용히 해요.",
+      "물을 아껴 써요.",
+      "사용한 물건은 제자리에 놓아요.",
+      "길에 쓰레기를 버리지 않아요.",
+      "나무와 꽃을 소중히 여겨요.",
+      "분리배출을 스스로 실천해요.",
+      "전기를 아껴 써요.",
+      "공중도덕을 잘 지켜요."
+    ]
+  },
+  mid: {
+    friend: [
+      "다른 사람의 입장을 먼저 생각해 봐요.",
+      "친구가 실수해도 너그럽게 이해해요.",
+      "다른 사람을 놀리거나 따돌리지 않아요.",
+      "친구의 다른 생각도 존중해요.",
+      "다툰 뒤에는 먼저 사과하고 화해해요.",
+      "친구의 비밀을 함부로 말하지 않아요.",
+      "친구가 잘한 일은 진심으로 축하해줘요.",
+      "새 친구를 따뜻하게 환영해줘요.",
+      "친구와 의견이 달라도 끝까지 들어봐요.",
+      "단체 활동에서 소외되는 친구가 없도록 살펴요."
+    ],
+    school: [
+      "수업 시간에 친구를 방해하지 않아요.",
+      "모둠 활동에서는 맡은 역할을 끝까지 해요.",
+      "학교 규칙을 스스로 지키려고 노력해요.",
+      "청소 시간에 내 몫을 성실히 해요.",
+      "발표할 때는 다른 사람의 의견도 끝까지 들어요.",
+      "급식은 먹을 만큼만 받아 남기지 않아요.",
+      "학습 준비물을 잊지 않고 챙겨 와요.",
+      "수업 시간을 정확히 지켜 지각하지 않아요.",
+      "학교 시설을 소중히 다뤄요.",
+      "단체 생활에서 질서를 지키려 노력해요."
+    ],
+    honesty: [
+      "내 잘못을 인정하고 솔직하게 사과해요.",
+      "시험에서 부정행위를 하지 않아요.",
+      "맡은 일은 끝까지 책임지고 해내요.",
+      "정직하게 행동하면 마음이 편안해져요.",
+      "실수를 솔직히 말하는 것이 용기 있는 행동이에요.",
+      "규칙을 지키는 것은 모두를 위한 약속이에요.",
+      "다른 사람의 공로를 내 것처럼 말하지 않아요.",
+      "잘못된 행동을 보면 솔직하게 알려요.",
+      "맡은 역할에 최선을 다해 책임을 다해요.",
+      "거짓 정보를 퍼뜨리지 않아요."
+    ],
+    care: [
+      "어려운 친구를 보면 먼저 도와줘요.",
+      "내가 받은 도움을 잊지 않고 감사를 표현해요.",
+      "작은 친절이 누군가에게 큰 힘이 될 수 있어요.",
+      "몸이 불편한 사람을 위해 자리를 양보해요.",
+      "나와 다른 사람도 따뜻하게 받아들여요.",
+      "가진 것을 이웃과 나누는 습관을 길러요.",
+      "도움이 필요한 사람에게 먼저 손을 내밀어요.",
+      "다른 사람의 처지를 헤아려 배려해요.",
+      "봉사활동에 적극적으로 참여해요.",
+      "소외된 친구에게 먼저 다가가 말을 걸어요."
+    ],
+    env: [
+      "공공의 물건은 모두가 함께 쓰는 것이니 아껴서 사용해요.",
+      "분리배출을 정확하게 실천해요.",
+      "사용하지 않는 전기는 꺼서 에너지를 아껴요.",
+      "공공장소에서는 다른 사람을 위해 질서를 지켜요.",
+      "일회용품 사용을 줄이려고 노력해요.",
+      "자연을 보호하는 것이 우리의 미래를 지키는 일이에요.",
+      "대중교통을 이용할 때 예의를 지켜요.",
+      "물과 자원을 아껴 쓰는 습관을 길러요.",
+      "공공장소의 시설을 깨끗하게 사용해요.",
+      "환경을 위해 가까운 거리는 걸어 다녀요."
+    ]
+  },
+  high: {
+    friend: [
+      "진정한 친구는 어려울 때 곁을 지켜주는 사람입니다.",
+      "친구의 다양한 개성을 인정하고 존중하는 태도가 필요합니다.",
+      "갈등이 생겼을 때는 대화로 오해를 풀어가는 자세가 중요합니다.",
+      "다른 사람을 있는 그대로 받아들이는 마음이 우정을 깊게 만듭니다.",
+      "친구의 단점보다 장점을 먼저 보려는 노력이 관계를 따뜻하게 만듭니다.",
+      "신뢰는 작은 약속을 지키는 것에서부터 차근차근 쌓여갑니다.",
+      "진실한 우정은 이해관계를 따지지 않고 서로를 아끼는 마음에서 시작됩니다.",
+      "친구의 성공을 진심으로 기뻐해 주는 태도가 우정을 더욱 단단하게 합니다.",
+      "다름을 인정하는 태도가 더 넓고 깊은 관계를 만들어 줍니다.",
+      "서로의 고민을 나누고 들어주는 자세가 진정한 친구의 모습입니다."
+    ],
+    school: [
+      "공동체의 규칙을 지키는 것은 모두의 권리를 보호하는 일입니다.",
+      "협력하는 태도는 함께 이루는 성취의 기쁨을 더 크게 만듭니다.",
+      "자신의 역할에 최선을 다하는 태도가 신뢰받는 사람을 만듭니다.",
+      "다양한 의견을 경청하는 자세가 더 좋은 결정을 이끌어 냅니다.",
+      "학교는 서로 다른 사람들이 함께 성장해 가는 작은 사회입니다.",
+      "맡은 책임을 끝까지 해내는 태도가 진정한 성실함입니다.",
+      "공동의 목표를 위해 자신의 역할을 다하는 태도가 협력의 기본입니다.",
+      "다른 사람의 시간과 노력을 존중하는 태도가 신뢰를 만듭니다.",
+      "규율을 지키는 것은 자유를 누리기 위한 최소한의 약속입니다.",
+      "함께 만든 결과를 공평하게 나누는 태도가 공동체를 건강하게 합니다."
+    ],
+    honesty: [
+      "정의로운 행동은 손해를 보더라도 옳은 길을 선택하는 것입니다.",
+      "책임감 있는 사람은 자신의 행동에 끝까지 최선을 다합니다.",
+      "진정한 용기는 두려움 속에서도 옳은 일을 실천하는 것입니다.",
+      "약속을 지키는 신뢰는 모든 관계의 든든한 바탕이 됩니다.",
+      "정직함은 당장의 이익보다 오랜 신뢰를 선택하는 용기입니다.",
+      "자신의 실수를 인정하는 태도가 더 큰 성장을 만들어 냅니다.",
+      "결과보다 과정의 정당함을 살피는 태도가 성숙한 책임감입니다.",
+      "작은 거짓도 결국 더 큰 불신을 만든다는 것을 기억해야 합니다.",
+      "자신에게 주어진 권한을 공정하게 사용하는 태도가 신뢰를 만듭니다.",
+      "옳지 않은 일을 보고도 외면하지 않는 것이 책임 있는 행동입니다."
+    ],
+    care: [
+      "배려는 상대방의 처지를 깊이 이해하려는 마음에서 시작됩니다.",
+      "타인의 어려움에 공감하는 마음이 더 따뜻한 사회를 만듭니다.",
+      "나눔은 가진 것이 많아서가 아니라 마음이 따뜻해서 하는 것입니다.",
+      "공정한 사회는 모든 사람이 평등한 기회를 가질 때 만들어집니다.",
+      "다른 사람의 권리를 존중하는 태도는 더불어 사는 세상의 기본입니다.",
+      "약자를 배려하는 태도가 성숙한 시민의 자세입니다.",
+      "사회적 약자를 위한 작은 관심이 더 평등한 세상을 만듭니다.",
+      "다른 사람의 아픔에 귀 기울이는 태도가 공감의 시작입니다.",
+      "나와 다른 처지에 있는 사람을 이해하려는 노력이 필요합니다.",
+      "보이지 않는 곳에서도 배려를 실천하는 태도가 중요합니다."
+    ],
+    env: [
+      "환경을 보호하는 작은 실천이 모두의 미래를 지켜줍니다.",
+      "공공의 질서를 지키는 것은 서로를 향한 존중의 표현입니다.",
+      "자원을 아껴 쓰는 습관이 지속 가능한 미래를 만들어갑니다.",
+      "한 사람의 작은 실천이 모여 큰 변화를 만들어 냅니다.",
+      "공동체의 약속을 지키는 것이 신뢰의 첫걸음입니다.",
+      "자연과 더불어 사는 지혜를 길러가는 노력이 필요합니다.",
+      "미래 세대를 위해 환경을 지키는 책임은 우리 모두에게 있습니다.",
+      "일상의 작은 절약이 모여 지속 가능한 사회를 만듭니다.",
+      "공공의 규칙을 지키는 것이 모두의 안전과 편의를 보장합니다.",
+      "환경을 생각하는 소비 습관이 더 나은 미래를 만듭니다."
+    ]
+  }
+};
+
+// A4(297mm) 기준, 위아래 패딩(28mm)/제목(약 10mm)/메타정보(약 12mm)를 뺀
+// 실제 줄을 그릴 수 있는 영역은 약 229mm. 글씨 크기(pt)에서 줄 높이(mm)를 추정해
+// 한 페이지에 들어갈 수 있는 최대 줄 수를 계산한다.
+const USABLE_HEIGHT_MM = 229;
+const GRADE_DEFAULT_FONT = { low: 20, mid: 16, high: 13 };
+const DEFAULT_TITLE_TEXT = "도덕 문장 따라쓰기";
+const DEFAULT_TITLE_SIZE = 16;
+const DEFAULT_META_SIZE = 9;
+const STORAGE_KEY = 'moralWritingApp.settings.v1';
+
+function lineHeightFromFont(fontSizePt){
+  return Math.round(fontSizePt * 0.62 * 10) / 10;
+}
+function recommendedMaxFromLineHeight(lineHeightMM){
+  return Math.max(1, Math.floor(USABLE_HEIGHT_MM / lineHeightMM));
+}
+
+let customSentences = [];
+let selectedSentences = new Set();
+let deletedSentences = new Set();
+
+function getVisibleSentences(){
+  const grade = document.getElementById('gradeSelect').value;
+  const topic = document.getElementById('topicSelect').value;
+  const pool = SENTENCES[grade];
+  let result = [];
+  if(topic === 'all'){
+    Object.keys(pool).forEach(t => {
+      pool[t].forEach(s => result.push({ text: s, topicLabel: TOPIC_LABELS[t], custom: false }));
+    });
+  } else {
+    (pool[topic] || []).forEach(s => result.push({ text: s, topicLabel: TOPIC_LABELS[topic], custom: false }));
+  }
+  result = result.filter(item => !deletedSentences.has(item.text));
+  customSentences.forEach(s => result.push({ text: s, topicLabel: "직접 추가", custom: true }));
+  return result;
+}
+
+function renderSentenceList(){
+  const list = document.getElementById('sentenceList');
+  list.innerHTML = '';
+  const visible = getVisibleSentences();
+  visible.forEach(({ text, topicLabel, custom }) => {
+    const item = document.createElement('div');
+    item.className = 'sentence-item';
+    const checked = selectedSentences.has(text) ? 'checked' : '';
+    item.innerHTML = `<input type="checkbox" class="sent-check" data-sentence="${encodeURIComponent(text)}" ${checked}>
+      <span><b style="color:#2d6cdf;font-size:11px;">[${topicLabel}]</b> ${text}</span>
+      <button type="button" class="del-btn" data-sentence="${encodeURIComponent(text)}" data-custom="${custom}">삭제</button>`;
+    list.appendChild(item);
+  });
+  document.querySelectorAll('.sent-check').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const t = decodeURIComponent(cb.dataset.sentence);
+      if(cb.checked) selectedSentences.add(t);
+      else selectedSentences.delete(t);
+      updateCountInfo();
+    });
+  });
+  document.querySelectorAll('.del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = decodeURIComponent(btn.dataset.sentence);
+      if(btn.dataset.custom === 'true'){
+        const idx = customSentences.indexOf(t);
+        if(idx !== -1) customSentences.splice(idx, 1);
+      } else {
+        deletedSentences.add(t);
+      }
+      selectedSentences.delete(t);
+      renderSentenceList();
+      saveSettings();
+    });
+  });
+  updateCountInfo();
+}
+
+function updateCountInfo(){
+  document.getElementById('countInfo').textContent = `선택된 문장: ${selectedSentences.size}개`;
+}
+
+function updateFontSizeDependent(){
+  const fontSizePt = parseInt(document.getElementById('fontSizeSlider').value, 10);
+  document.getElementById('fontSizeDisplay').textContent = fontSizePt + 'pt';
+
+  const lineHeightMM = lineHeightFromFont(fontSizePt);
+  const max = recommendedMaxFromLineHeight(lineHeightMM);
+
+  const linesInput = document.getElementById('linesPerPage');
+  linesInput.max = max;
+  linesInput.min = 1;
+  if(!linesInput.value || Number(linesInput.value) > max){
+    linesInput.value = max;
+  }
+
+  document.getElementById('linesHelper').textContent =
+    `현재 글씨 크기(${fontSizePt}pt) 기준, A4 한 장에 최대 약 ${max}줄까지 들어갑니다.`;
+}
+
+function updateTitleMetaDisplay(){
+  const t = document.getElementById('titleSizeSlider').value;
+  document.getElementById('titleSizeDisplay').textContent = t + 'pt';
+  const m = document.getElementById('metaSizeSlider').value;
+  document.getElementById('metaSizeDisplay').textContent = m + 'pt';
+}
+
+// ---- 로컬 저장(localStorage) ----
+
+function collectSettings(){
+  return {
+    grade: document.getElementById('gradeSelect').value,
+    topic: document.getElementById('topicSelect').value,
+    fontSize: document.getElementById('fontSizeSlider').value,
+    titleText: document.getElementById('titleText').value,
+    titleSize: document.getElementById('titleSizeSlider').value,
+    metaSize: document.getElementById('metaSizeSlider').value,
+    linesPerPage: document.getElementById('linesPerPage').value,
+    repeatCount: document.getElementById('repeatCount').value,
+    repeatMode: document.getElementById('repeatMode').value,
+    randomCount: document.getElementById('randomCount').value,
+    customSentences: customSentences,
+    deletedSentences: Array.from(deletedSentences)
+  };
+}
+
+function saveSettings(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSettings())); } catch(e){}
+}
+
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e){ return null; }
+}
+
+function applySettings(data){
+  if(data.grade) document.getElementById('gradeSelect').value = data.grade;
+  if(data.topic) document.getElementById('topicSelect').value = data.topic;
+  if(data.fontSize) document.getElementById('fontSizeSlider').value = data.fontSize;
+  if(data.titleText !== undefined) document.getElementById('titleText').value = data.titleText;
+  if(data.titleSize) document.getElementById('titleSizeSlider').value = data.titleSize;
+  if(data.metaSize) document.getElementById('metaSizeSlider').value = data.metaSize;
+  if(data.repeatCount) document.getElementById('repeatCount').value = data.repeatCount;
+  if(data.repeatMode) document.getElementById('repeatMode').value = data.repeatMode;
+  if(data.randomCount) document.getElementById('randomCount').value = data.randomCount;
+  if(Array.isArray(data.customSentences)) customSentences = data.customSentences.slice();
+  if(Array.isArray(data.deletedSentences)) deletedSentences = new Set(data.deletedSentences);
+  return data.linesPerPage;
+}
+
+document.getElementById('gradeSelect').addEventListener('change', () => {
+  selectedSentences.clear();
+  document.getElementById('fontSizeSlider').value = GRADE_DEFAULT_FONT[document.getElementById('gradeSelect').value];
+  updateFontSizeDependent();
+  renderSentenceList();
+  saveSettings();
+});
+document.getElementById('topicSelect').addEventListener('change', () => {
+  renderSentenceList();
+  saveSettings();
+});
+
+document.getElementById('fontSizeSlider').addEventListener('input', () => {
+  updateFontSizeDependent();
+  saveSettings();
+});
+document.getElementById('titleText').addEventListener('input', saveSettings);
+
+document.getElementById('titleSizeSlider').addEventListener('input', () => {
+  updateTitleMetaDisplay();
+  saveSettings();
+});
+document.getElementById('metaSizeSlider').addEventListener('input', () => {
+  updateTitleMetaDisplay();
+  saveSettings();
+});
+
+document.getElementById('linesPerPage').addEventListener('change', () => {
+  const fontSizePt = parseInt(document.getElementById('fontSizeSlider').value, 10);
+  const max = recommendedMaxFromLineHeight(lineHeightFromFont(fontSizePt));
+  let v = parseInt(document.getElementById('linesPerPage').value, 10) || 1;
+  v = Math.max(1, Math.min(v, max));
+  document.getElementById('linesPerPage').value = v;
+  saveSettings();
+});
+
+document.getElementById('repeatCount').addEventListener('change', saveSettings);
+document.getElementById('repeatMode').addEventListener('change', saveSettings);
+document.getElementById('randomCount').addEventListener('change', saveSettings);
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  const ta = document.getElementById('customSentence');
+  const val = ta.value.trim();
+  if(!val) return;
+  customSentences.push(val);
+  ta.value = '';
+  renderSentenceList();
+  saveSettings();
+});
+
+document.getElementById('checkAllBtn').addEventListener('click', () => {
+  getVisibleSentences().forEach(item => selectedSentences.add(item.text));
+  renderSentenceList();
+});
+
+document.getElementById('uncheckAllBtn').addEventListener('click', () => {
+  getVisibleSentences().forEach(item => selectedSentences.delete(item.text));
+  renderSentenceList();
+});
+
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const visible = getVisibleSentences().map(item => item.text);
+  if(visible.length === 0) return;
+  const n = Math.max(1, Math.min(parseInt(document.getElementById('randomCount').value, 10) || 1, visible.length));
+
+  const shuffled = visible.slice();
+  for(let i = shuffled.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  selectedSentences = new Set(shuffled.slice(0, n));
+  renderSentenceList();
+  saveSettings();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  selectedSentences.clear();
+  deletedSentences.clear();
+  customSentences = [];
+  document.getElementById('customSentence').value = '';
+
+  document.getElementById('gradeSelect').value = 'low';
+  document.getElementById('topicSelect').value = 'all';
+  document.getElementById('fontSizeSlider').value = GRADE_DEFAULT_FONT.low;
+  document.getElementById('titleText').value = '';
+  document.getElementById('titleSizeSlider').value = DEFAULT_TITLE_SIZE;
+  document.getElementById('metaSizeSlider').value = DEFAULT_META_SIZE;
+  document.getElementById('repeatCount').value = 4;
+  document.getElementById('repeatMode').value = 'lines';
+  document.getElementById('randomCount').value = 5;
+
+  updateFontSizeDependent();
+  updateTitleMetaDisplay();
+  renderSentenceList();
+
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+  saveSettings();
+});
+
+// ---- page building (line-by-line, no character grid) ----
+
+function buildPage(lineEntries, fontSize, lineHeightMM, titleSize, metaSize, titleText){
+  const page = document.createElement('div');
+  page.className = 'page';
+
+  const header = document.createElement('div');
+  header.className = 'page-header';
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'title';
+  titleDiv.style.fontSize = titleSize;
+  titleDiv.textContent = titleText;
+  header.appendChild(titleDiv);
+  page.appendChild(header);
+
+  const meta = document.createElement('div');
+  meta.className = 'meta-line';
+  meta.style.fontSize = metaSize;
+  meta.innerHTML = `<span>학년: ____</span><span>이름: ____________</span><span>날짜: ____ . ____ . ____</span>`;
+  page.appendChild(meta);
+
+  const linesArea = document.createElement('div');
+  linesArea.className = 'lines-area';
+
+  lineEntries.forEach(text => {
+    const row = document.createElement('div');
+    row.className = 'line-row';
+    row.style.height = lineHeightMM + 'mm';
+    const span = document.createElement('div');
+    span.className = 'line-text';
+    span.style.fontSize = fontSize;
+    span.textContent = text;
+    row.appendChild(span);
+    linesArea.appendChild(row);
+  });
+
+  page.appendChild(linesArea);
+  return page;
+}
+
+function appendPagesForLines(wrap, lines, linesPerPage, fontSize, lineHeightMM, titleSize, metaSize, titleText){
+  for(let i = 0; i < lines.length; i += linesPerPage){
+    const chunk = lines.slice(i, i + linesPerPage);
+    wrap.appendChild(buildPage(chunk, fontSize, lineHeightMM, titleSize, metaSize, titleText));
+  }
+}
+
+function render(){
+  const fontSizePt = parseInt(document.getElementById('fontSizeSlider').value, 10);
+  const fontSize = fontSizePt + 'pt';
+  const lineHeightMM = lineHeightFromFont(fontSizePt);
+  const max = recommendedMaxFromLineHeight(lineHeightMM);
+  const titleSize = document.getElementById('titleSizeSlider').value + 'pt';
+  const metaSize = document.getElementById('metaSizeSlider').value + 'pt';
+  const titleText = document.getElementById('titleText').value.trim() || DEFAULT_TITLE_TEXT;
+
+  const repeatCount = Math.max(1, parseInt(document.getElementById('repeatCount').value, 10) || 1);
+  const linesPerPage = Math.max(1, Math.min(
+    parseInt(document.getElementById('linesPerPage').value, 10) || max,
+    max
+  ));
+  const repeatMode = document.getElementById('repeatMode').value;
+
+  const checked = Array.from(selectedSentences);
+
+  const wrap = document.getElementById('previewWrap');
+  wrap.innerHTML = '';
+
+  if(checked.length === 0){
+    wrap.innerHTML = '<p style="margin-top:60px;color:#999;">왼쪽에서 문장을 체크하면 미리보기가 표시됩니다.</p>';
+    return;
+  }
+
+  // 각 문장: 첫 줄은 따라쓸 문장을 보여주고, 나머지는 같은 간격의 빈 밑줄만 표시
+  function buildSentenceLines(sentence){
+    const lines = [sentence];
+    for(let r = 1; r < repeatCount; r++) lines.push('');
+    return lines;
+  }
+
+  if(repeatMode === 'lines'){
+    const allLines = [];
+    checked.forEach(sentence => {
+      allLines.push(...buildSentenceLines(sentence));
+    });
+    appendPagesForLines(wrap, allLines, linesPerPage, fontSize, lineHeightMM, titleSize, metaSize, titleText);
+  } else {
+    checked.forEach(sentence => {
+      appendPagesForLines(wrap, buildSentenceLines(sentence), linesPerPage, fontSize, lineHeightMM, titleSize, metaSize, titleText);
+    });
+  }
+}
+
+document.getElementById('previewBtn').addEventListener('click', render);
+
+document.getElementById('printBtn').addEventListener('click', () => {
+  render();
+  setTimeout(() => window.print(), 100);
+});
+
+(function init(){
+  const saved = loadSettings();
+  let savedLinesPerPage = null;
+
+  if(saved){
+    savedLinesPerPage = applySettings(saved);
+  } else {
+    document.getElementById('fontSizeSlider').value = GRADE_DEFAULT_FONT[document.getElementById('gradeSelect').value];
+    document.getElementById('titleSizeSlider').value = DEFAULT_TITLE_SIZE;
+    document.getElementById('metaSizeSlider').value = DEFAULT_META_SIZE;
+  }
+
+  updateFontSizeDependent();
+
+  if(savedLinesPerPage){
+    const fontSizePt = parseInt(document.getElementById('fontSizeSlider').value, 10);
+    const max = recommendedMaxFromLineHeight(lineHeightFromFont(fontSizePt));
+    document.getElementById('linesPerPage').value = Math.max(1, Math.min(parseInt(savedLinesPerPage, 10) || max, max));
+  }
+
+  updateTitleMetaDisplay();
+  renderSentenceList();
+  render();
+  saveSettings();
+})();
+</script>
+</body>
+</html>
